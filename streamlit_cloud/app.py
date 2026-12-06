@@ -2,7 +2,7 @@
 
 This does not replace the original implementation.
 """
-from pathlib import Path
+from fractions import Fraction
 
 import streamlit as st
 
@@ -54,13 +54,18 @@ if st.button("Calculate shares", type="primary"):
     if not people:
         st.warning("Please enter at least one flatmate.")
     else:
-        total_days = sum(d for _, d in people)
         amount_paisa = round(total * 100)
-        allocated = 0
+        weights = [Fraction(str(days)) for _, days in people]
+        total_days = sum(weights)
+        quotas = [amount_paisa * weight / total_days for weight in weights]
+        shares = [int(quota) for quota in quotas]
+        # Award leftover paisa by largest fractional remainder, retaining input order for ties.
+        priority = sorted(range(len(people)), key=lambda i: quotas[i] - shares[i], reverse=True)
+        for index in priority[:amount_paisa - sum(shares)]:
+            shares[index] += 1
+
         output = []
-        for index, (name, days) in enumerate(people):
-            part = round(amount_paisa * days / total_days) if index < len(people)-1 else amount_paisa - allocated
-            allocated += part
+        for (name, days), part in zip(people, shares):
             output.append({"Flatmate": name, "Days": days, "Share (PKR)": round(part / 100, 2)})
         st.dataframe(output, use_container_width=True, hide_index=True)
         st.success("Bill distributed: Rs " + format(amount_paisa / 100, ",.2f"))
