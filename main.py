@@ -78,6 +78,8 @@ def reset_all():
     listbox.delete(0, tk.END)
     result_box.delete("1.0", tk.END)
     amount_entry.delete(0, tk.END)
+    name_entry.delete(0, tk.END)
+    days_entry.delete(0, tk.END)
 
 
 # ------------------ UI DESIGN ------------------
