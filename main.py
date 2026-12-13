@@ -1,3 +1,4 @@
+from fractions import Fraction
 import tkinter as tk
 from tkinter import messagebox
 
@@ -6,6 +7,19 @@ from tkinter import messagebox
 class Bill:
     def __init__(self, amount):
         self.amount = float(amount)
+
+
+    def split_paisa(self, flatmates):
+        total_paisa = round(Fraction(str(self.amount)) * 100)
+        weights = [Fraction(str(flatmate.days)) for flatmate in flatmates]
+        total_days = sum(weights)
+        quotas = [total_paisa * weight / total_days for weight in weights]
+        shares = [int(quota) for quota in quotas]
+        # Assign leftover paisa by fractional remainder, using entry order for ties.
+        priority = sorted(range(len(shares)), key=lambda i: quotas[i] - shares[i], reverse=True)
+        for index in priority[:total_paisa - sum(shares)]:
+            shares[index] += 1
+        return shares
 
 class Flatmate:
     def __init__(self, name, days):
@@ -63,14 +77,14 @@ def calculate_split():
         messagebox.showerror("Error", "Bill amount must be a non-negative finite number")
         return
     bill = Bill(amount)
-    total_days = sum(f.days for f in flatmates)
+    shares = bill.split_paisa(flatmates)
 
     result_box.delete("1.0", tk.END)
     result_box.insert(tk.END, "Bill Distribution:\n\n")
 
-    for f in flatmates:
-        payment = f.pays(bill, total_days)
-        result_box.insert(tk.END, f"{f.name} pays: Rs {payment}\n")
+    for flatmate, share in zip(flatmates, shares):
+        rupees, paisa = divmod(share, 100)
+        result_box.insert(tk.END, f"{flatmate.name} pays: Rs {rupees}.{paisa:02d}\n")
 
 
 def reset_all():
