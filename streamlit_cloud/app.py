@@ -54,7 +54,7 @@ if st.button("Calculate shares", type="primary"):
     if not people:
         st.warning("Please enter at least one flatmate.")
     else:
-        amount_paisa = round(total * 100)
+        amount_paisa = round(Fraction(str(total)) * 100)
         weights = [Fraction(str(days)) for _, days in people]
         total_days = sum(weights)
         quotas = [amount_paisa * weight / total_days for weight in weights]
