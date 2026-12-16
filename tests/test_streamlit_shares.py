@@ -32,3 +32,8 @@ class BillSplitTests(unittest.TestCase):
 
     def test_example_bill_splits_by_days(self):
         self.assertEqual(self.displayed_shares(6000, [30, 20, 10]), [3000, 2000, 1000])
+
+    def test_half_paisa_totals_round_to_the_nearest_even_paisa(self):
+        for amount, expected in [(1.015, 1.02), (1.225, 1.22)]:
+            with self.subTest(amount=amount):
+                self.assertEqual(self.displayed_shares(amount, [1]), [expected])
