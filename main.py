@@ -64,6 +64,9 @@ def calculate_split():
         return
     bill = Bill(amount)
     total_days = sum(f.days for f in flatmates)
+    if not (0 < total_days < float("inf")):
+        messagebox.showerror("Error", "Total stay duration is too large to calculate safely")
+        return
 
     result_box.delete("1.0", tk.END)
     result_box.insert(tk.END, "Bill Distribution:\n\n")
