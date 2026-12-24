@@ -2,7 +2,7 @@
 
 This does not replace the original implementation.
 """
-from pathlib import Path
+import math
 
 import streamlit as st
 
@@ -55,6 +55,9 @@ if st.button("Calculate shares", type="primary"):
         st.warning("Please enter at least one flatmate.")
     else:
         total_days = sum(d for _, d in people)
+        if not math.isfinite(total_days) or total_days <= 0:
+            st.error("The combined stay duration is too large to calculate safely.")
+            st.stop()
         amount_paisa = round(total * 100)
         allocated = 0
         output = []
