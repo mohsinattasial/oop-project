@@ -6,6 +6,8 @@ from pathlib import Path
 
 import streamlit as st
 
+from billing import amount_to_paisa
+
 TITLE = "Flatmates Bill Splitter"
 ICON = "🏠"
 DESC = "Split shared bills according to how many days each flatmate stayed."
@@ -55,7 +57,11 @@ if st.button("Calculate shares", type="primary"):
         st.warning("Please enter at least one flatmate.")
     else:
         total_days = sum(d for _, d in people)
-        amount_paisa = round(total * 100)
+        try:
+            amount_paisa = amount_to_paisa(total)
+        except ValueError as error:
+            st.error(str(error))
+            st.stop()
         allocated = 0
         output = []
         for index, (name, days) in enumerate(people):
