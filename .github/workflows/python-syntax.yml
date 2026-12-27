@@ -1,9 +1,9 @@
-name: Python syntax checks
+name: Python syntax and unit tests
 
 on: [push, pull_request]
 
 jobs:
-  syntax:
+  checks:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -12,3 +12,5 @@ jobs:
           python-version: '3.11'
       - name: Compile Python sources without importing desktop or ML packages
         run: python -m compileall -q .
+      - name: Run standard-library unit tests
+        run: python -m unittest discover -s tests -v
